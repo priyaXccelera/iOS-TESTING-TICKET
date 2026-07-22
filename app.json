@@ -12,7 +12,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.generated.iosxfrontend",
-      "buildNumber": "1"
+      "buildNumber": "2"
     },
     "android": {
       "package": "com.generated.iosxfrontend",
