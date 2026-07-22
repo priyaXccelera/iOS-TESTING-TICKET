@@ -19,13 +19,13 @@ const priorityFilters: Array<TicketPriority | 'All'> = ['All', 'Low', 'Medium', 
 export default function QueueScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute();
-  const { role } = (route.params ?? { role: 'Agent' }) as { role: UserRole };
+  const { role } = (route.params ?? { role: 'Admin' }) as { role: UserRole };
   const [filterStatus, setFilterStatus] = useState<TicketStatus | 'All'>('All');
   const [filterPriority, setFilterPriority] = useState<TicketPriority | 'All'>('All');
   const [filterCategory, setFilterCategory] = useState<string>('All');
   const [pageSize, setPageSize] = useState(6);
   const [ticketItems, setTicketItems] = useState(tickets);
-  const currentAgentId = role === 'Admin' ? 'user-4' : 'user-2';
+  const currentAdminId = 'user-4';
 
   const categoryMap = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), []);
   const userMap = useMemo(() => new Map(users.map((u) => [u.id, u.name])), []);
@@ -40,7 +40,7 @@ export default function QueueScreen() {
   const handleAssign = (ticketId: string) => {
     setTicketItems((prev) =>
       prev.map((ticket) =>
-        ticket.id === ticketId ? { ...ticket, assignedAgentId: currentAgentId, updatedAt: new Date().toISOString() } : ticket
+        ticket.id === ticketId ? { ...ticket, assignedAgentId: currentAdminId, updatedAt: new Date().toISOString() } : ticket
       )
     );
   };
@@ -101,7 +101,7 @@ export default function QueueScreen() {
             <TicketCard
               ticket={item}
               categoryName={categoryMap.get(item.categoryId) || 'General'}
-              assignedLabel={item.assignedAgentId ? userMap.get(item.assignedAgentId) || 'Agent' : 'Unassigned'}
+              assignedLabel={item.assignedAgentId ? userMap.get(item.assignedAgentId) || 'Admin' : 'Unassigned'}
               onPress={() => navigation.navigate('TicketDetail', { id: item.id, role })}
               secondaryLabel={!item.assignedAgentId ? 'Assign to me' : undefined}
               onSecondaryPress={!item.assignedAgentId ? () => handleAssign(item.id) : undefined}

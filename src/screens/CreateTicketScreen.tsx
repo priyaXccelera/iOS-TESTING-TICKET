@@ -43,7 +43,7 @@ export default function CreateTicketScreen() {
     setCreatedTickets((prev) => [newTicket, ...prev]);
     setTitle('');
     setDescription('');
-    navigation.navigate('CustomerTabs', { screen: 'MyTickets' } as never);
+    navigation.navigate('UserTabs', { screen: 'MyTickets' } as never);
   };
 
   return (

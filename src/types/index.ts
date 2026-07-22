@@ -1,4 +1,4 @@
-export type UserRole = 'Customer' | 'Agent' | 'Admin';
+export type UserRole = 'User' | 'Admin';
 
 export type TicketStatus = 'New' | 'Open' | 'Pending' | 'Resolved' | 'Closed' | 'Reopened';
 export type TicketPriority = 'Low' | 'Medium' | 'High' | 'Urgent';

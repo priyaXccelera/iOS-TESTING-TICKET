@@ -4,14 +4,23 @@
     "slug": "iosxfrontend",
     "version": "1.0.0",
     "orientation": "portrait",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.generated.iosxfrontend"
+      "bundleIdentifier": "com.generated.iosxfrontend",
+      "buildNumber": "1"
     },
     "android": {
       "package": "com.generated.iosxfrontend",
       "softwareKeyboardLayoutMode": "pan"
-    }
+    },
+    "plugins": [
+      "./withFollyCharTraitsFix.js",
+      "./withOtherFlagsArrayFix.js"
+    ]
   }
 }

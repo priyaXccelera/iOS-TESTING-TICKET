@@ -9,19 +9,17 @@ import { colors } from '../theme/colors';
 import { s } from '../theme/spacing';
 import { UserRole } from '../types';
 
-const roles: UserRole[] = ['Customer', 'Agent', 'Admin'];
+const roles: UserRole[] = ['User', 'Admin'];
 
 export default function LoginScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'Login'>>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<UserRole>('Customer');
+  const [role, setRole] = useState<UserRole>('User');
 
   const handleLogin = () => {
-    if (role === 'Customer') {
-      navigation.navigate('CustomerTabs');
-    } else if (role === 'Agent') {
-      navigation.navigate('AgentQueue');
+    if (role === 'User') {
+      navigation.navigate('UserTabs');
     } else {
       navigation.navigate('AdminTabs');
     }
@@ -68,7 +66,7 @@ export default function LoginScreen() {
             style={styles.input}
           />
 
-          <Text style={styles.label}>Role</Text>
+          <Text style={styles.label}>Login as</Text>
           <View style={styles.roleRow}>
             {roles.map((item) => (
               <Pressable

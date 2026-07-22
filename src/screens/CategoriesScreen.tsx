@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { FlatList, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { HeaderBar } from '../components/HeaderBar';
 import { colors } from '../theme/colors';
 import { s } from '../theme/spacing';
-import { categories as mockCategories } from '../data/mockData';
+import { categories as mockCategories, tickets as mockTickets } from '../data/mockData';
 import { Category } from '../types';
 
 export default function CategoriesScreen() {
@@ -13,24 +13,54 @@ export default function CategoriesScreen() {
   const [newName, setNewName] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState('');
+  const [error, setError] = useState('');
+
+  const ticketCounts = useMemo(() => {
+    return mockTickets.reduce<Record<string, number>>((acc, ticket) => {
+      acc[ticket.categoryId] = (acc[ticket.categoryId] || 0) + 1;
+      return acc;
+    }, {});
+  }, []);
 
   const handleCreate = () => {
     const trimmed = newName.trim();
     if (!trimmed) return;
+    const exists = items.some((cat) => cat.name.toLowerCase() === trimmed.toLowerCase());
+    if (exists) {
+      setError('Category name already exists.');
+      return;
+    }
     setItems((prev) => [...prev, { id: `cat-${Date.now()}`, name: trimmed }]);
     setNewName('');
+    setError('');
   };
 
   const handleRename = (id: string) => {
     const trimmed = editingName.trim();
     if (!trimmed) return;
+    const exists = items.some((cat) => cat.id !== id && cat.name.toLowerCase() === trimmed.toLowerCase());
+    if (exists) {
+      setError('Category name already exists.');
+      return;
+    }
     setItems((prev) => prev.map((cat) => (cat.id === id ? { ...cat, name: trimmed } : cat)));
     setEditingId(null);
     setEditingName('');
+    setError('');
   };
 
   const handleDelete = (id: string) => {
     setItems((prev) => prev.filter((cat) => cat.id !== id));
+    if (editingId === id) {
+      setEditingId(null);
+      setEditingName('');
+    }
+  };
+
+  const handleCancel = () => {
+    setEditingId(null);
+    setEditingName('');
+    setError('');
   };
 
   return (
@@ -38,80 +68,113 @@ export default function CategoriesScreen() {
       <StatusBar style="dark" />
       <View style={styles.container}>
         <HeaderBar title="Categories" subtitle="Organize ticket routing" />
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <View style={styles.card}>
-            <Text style={styles.label}>New category</Text>
-            <TextInput
-              value={newName}
-              onChangeText={setNewName}
-              placeholder="Category name"
-              placeholderTextColor={colors.textDisabled}
-              autoCapitalize="words"
-              autoCorrect={false}
-              returnKeyType="done"
-              underlineColorAndroid="transparent"
-              selectionColor={colors.primary}
-              style={styles.input}
-            />
-            <Pressable
-              onPress={handleCreate}
-              android_ripple={{ color: 'rgba(0,0,0,0.12)' }}
-              style={({ pressed }) => [styles.primaryBtn, pressed && Platform.OS === 'ios' && { opacity: 0.7 }]}
-            >
-              <Text style={styles.primaryBtnText}>Add category</Text>
-            </Pressable>
-          </View>
-
-          {items.map((item) => (
-            <View key={item.id} style={styles.row}>
-              {editingId === item.id ? (
-                <TextInput
-                  value={editingName}
-                  onChangeText={setEditingName}
-                  placeholder="Rename"
-                  placeholderTextColor={colors.textDisabled}
-                  autoCapitalize="words"
-                  autoCorrect={false}
-                  returnKeyType="done"
-                  underlineColorAndroid="transparent"
-                  selectionColor={colors.primary}
-                  style={[styles.input, styles.rowInput]}
-                />
-              ) : (
-                <Text style={styles.rowText}>{item.name}</Text>
-              )}
+        <FlatList
+          data={items}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <View style={styles.row}>
+              <View style={styles.rowInfo}>
+                {editingId === item.id ? (
+                  <TextInput
+                    value={editingName}
+                    onChangeText={(value) => {
+                      setEditingName(value);
+                      if (error) setError('');
+                    }}
+                    placeholder="Rename"
+                    placeholderTextColor={colors.textDisabled}
+                    autoCapitalize="words"
+                    autoCorrect={false}
+                    returnKeyType="done"
+                    underlineColorAndroid="transparent"
+                    selectionColor={colors.primary}
+                    style={[styles.input, styles.rowInput]}
+                  />
+                ) : (
+                  <Text style={styles.rowText}>{item.name}</Text>
+                )}
+                <Text style={styles.rowMeta}>{ticketCounts[item.id] || 0} tickets</Text>
+              </View>
               <View style={styles.rowActions}>
                 {editingId === item.id ? (
-                  <Pressable
-                    onPress={() => handleRename(item.id)}
-                    android_ripple={{ color: 'rgba(0,0,0,0.08)' }}
-                    style={({ pressed }) => [styles.linkBtn, pressed && Platform.OS === 'ios' && { opacity: 0.7 }]}
-                  >
-                    <Text style={styles.linkText}>Save</Text>
-                  </Pressable>
+                  <>
+                    <Pressable
+                      onPress={() => handleRename(item.id)}
+                      android_ripple={{ color: 'rgba(0,0,0,0.08)' }}
+                      style={({ pressed }) => [styles.linkBtn, pressed && Platform.OS === 'ios' && { opacity: 0.7 }]}
+                    >
+                      <Text style={styles.linkText}>Save</Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={handleCancel}
+                      android_ripple={{ color: 'rgba(0,0,0,0.08)' }}
+                      style={({ pressed }) => [styles.linkBtn, pressed && Platform.OS === 'ios' && { opacity: 0.7 }]}
+                    >
+                      <Text style={styles.cancelText}>Cancel</Text>
+                    </Pressable>
+                  </>
                 ) : (
-                  <Pressable
-                    onPress={() => {
-                      setEditingId(item.id);
-                      setEditingName(item.name);
-                    }}
-                    android_ripple={{ color: 'rgba(0,0,0,0.08)' }}
-                    style={({ pressed }) => [styles.linkBtn, pressed && Platform.OS === 'ios' && { opacity: 0.7 }]}
-                  >
-                    <Text style={styles.linkText}>Rename</Text>
-                  </Pressable>
+                  <>
+                    <Pressable
+                      onPress={() => {
+                        setEditingId(item.id);
+                        setEditingName(item.name);
+                        setError('');
+                      }}
+                      android_ripple={{ color: 'rgba(0,0,0,0.08)' }}
+                      style={({ pressed }) => [styles.linkBtn, pressed && Platform.OS === 'ios' && { opacity: 0.7 }]}
+                    >
+                      <Text style={styles.linkText}>Rename</Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => handleDelete(item.id)}
+                      android_ripple={{ color: 'rgba(0,0,0,0.08)' }}
+                      style={({ pressed }) => [styles.linkBtn, pressed && Platform.OS === 'ios' && { opacity: 0.7 }]}
+                    >
+                      <Text style={styles.deleteText}>Delete</Text>
+                    </Pressable>
+                  </>
                 )}
-                <Pressable
-                  onPress={() => handleDelete(item.id)}
-                  android_ripple={{ color: 'rgba(0,0,0,0.08)' }}
-                  style={({ pressed }) => [styles.linkBtn, pressed && Platform.OS === 'ios' && { opacity: 0.7 }]}
-                >
-                  <Text style={styles.deleteText}>Delete</Text>
-                </Pressable>
               </View>
             </View>
-          ))}
-        </ScrollView>
+          )}
+          ListHeaderComponent={
+            <View style={styles.card}>
+              <Text style={styles.label}>New category</Text>
+              <TextInput
+                value={newName}
+                onChangeText={(value) => {
+                  setNewName(value);
+                  if (error) setError('');
+                }}
+                placeholder="Category name"
+                placeholderTextColor={colors.textDisabled}
+                autoCapitalize="words"
+                autoCorrect={false}
+                returnKeyType="done"
+                underlineColorAndroid="transparent"
+                selectionColor={colors.primary}
+                style={styles.input}
+              />
+              {error ? <Text style={styles.errorText}>{error}</Text> : null}
+              <Pressable
+                onPress={handleCreate}
+                android_ripple={{ color: 'rgba(0,0,0,0.12)' }}
+                style={({ pressed }) => [styles.primaryBtn, pressed && Platform.OS === 'ios' && { opacity: 0.7 }]}
+              >
+                <Text style={styles.primaryBtnText}>Add category</Text>
+              </Pressable>
+            </View>
+          }
+          ItemSeparatorComponent={() => <View style={styles.separator} />}
+          showsVerticalScrollIndicator={false}
+          removeClippedSubviews={Platform.OS === 'android'}
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={5}
+          style={styles.list}
+          contentContainerStyle={styles.content}
+        />
       </View>
     </SafeAreaView>
   );
@@ -128,6 +191,12 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingBottom: s(6),
+  },
+  list: {
+    flex: 1,
+  },
+  separator: {
+    height: s(2),
   },
   card: {
     backgroundColor: colors.surface,
@@ -179,12 +248,18 @@ const styles = StyleSheet.create({
   },
   row: {
     marginHorizontal: s(4),
-    marginBottom: s(3),
     padding: s(3),
     borderRadius: s(3),
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  rowInfo: {
+    flex: 1,
+    paddingRight: s(2),
   },
   rowText: {
     fontSize: 14,
@@ -194,15 +269,24 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontFamily: 'Inter-SemiBold',
   },
+  rowMeta: {
+    marginTop: s(1),
+    fontSize: 12,
+    fontWeight: '500',
+    lineHeight: 16.8,
+    letterSpacing: 0.2,
+    color: colors.textSecondary,
+    fontFamily: 'Inter-Medium',
+  },
   rowInput: {
-    marginBottom: s(2),
+    marginBottom: s(1),
   },
   rowActions: {
     flexDirection: 'row',
-    marginTop: s(2),
+    alignItems: 'center',
   },
   linkBtn: {
-    marginRight: s(3),
+    marginLeft: s(2),
   },
   linkText: {
     fontSize: 12,
@@ -211,6 +295,23 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
     color: colors.primary,
     fontFamily: 'Inter-SemiBold',
+  },
+  cancelText: {
+    fontSize: 12,
+    fontWeight: '600',
+    lineHeight: 16.8,
+    letterSpacing: 0.2,
+    color: colors.textSecondary,
+    fontFamily: 'Inter-SemiBold',
+  },
+  errorText: {
+    marginBottom: s(2),
+    fontSize: 12,
+    fontWeight: '500',
+    lineHeight: 16.8,
+    letterSpacing: 0.2,
+    color: colors.error,
+    fontFamily: 'Inter-Medium',
   },
   deleteText: {
     fontSize: 12,

@@ -9,11 +9,11 @@ export const categories: Category[] = [
 ];
 
 export const users: User[] = [
-  { id: 'user-1', name: 'Avery Carter', email: 'avery@deskflow.com', role: 'Customer', active: true },
-  { id: 'user-2', name: 'Morgan Lee', email: 'morgan@deskflow.com', role: 'Agent', active: true },
-  { id: 'user-3', name: 'Riley Chen', email: 'riley@deskflow.com', role: 'Agent', active: true },
+  { id: 'user-1', name: 'Avery Carter', email: 'avery@deskflow.com', role: 'User', active: true },
+  { id: 'user-2', name: 'Morgan Lee', email: 'morgan@deskflow.com', role: 'Admin', active: true },
+  { id: 'user-3', name: 'Riley Chen', email: 'riley@deskflow.com', role: 'Admin', active: true },
   { id: 'user-4', name: 'Jordan Blake', email: 'jordan@deskflow.com', role: 'Admin', active: true },
-  { id: 'user-5', name: 'Sam Patel', email: 'sam@deskflow.com', role: 'Customer', active: true },
+  { id: 'user-5', name: 'Sam Patel', email: 'sam@deskflow.com', role: 'User', active: true },
 ];
 
 export const tickets: Ticket[] = [

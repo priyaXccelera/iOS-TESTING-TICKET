@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import 'react-native-gesture-handler';
 import { Platform, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -23,7 +24,13 @@ export default function App() {
     'Inter-Bold': Inter_700Bold,
   });
 
-  if (!fontsLoaded) return null;
+  /* __preview_font_timeout_patch__ */
+  const [__fontTimedOut, __setFontTimedOut] = useState(false);
+  useEffect(() => {
+    const __t = setTimeout(() => __setFontTimedOut(true), 30000);
+    return () => clearTimeout(__t);
+  }, []);
+  if (!fontsLoaded && !__fontTimedOut) return null;
 
   return (
     <GestureHandlerRootView style={styles.root}>

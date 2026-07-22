@@ -23,7 +23,7 @@ const statusTransitions: Record<TicketStatus, TicketStatus[]> = {
 
 export default function TicketDetailScreen() {
   const route = useRoute();
-  const { id, role } = (route.params ?? { id: '', role: 'Customer' }) as { id: string; role: UserRole };
+  const { id, role } = (route.params ?? { id: '', role: 'User' }) as { id: string; role: UserRole };
   const [ticket, setTicket] = useState<Ticket | undefined>(() => tickets.find((t) => t.id === id));
   const [commentItems, setCommentItems] = useState<Comment[]>(() => mockComments.filter((c) => c.ticketId === id));
   const [message, setMessage] = useState('');
@@ -34,7 +34,7 @@ export default function TicketDetailScreen() {
   const authorMap = useMemo(() => new Map(users.map((u) => [u.id, u.name])), []);
 
   const availableStatuses = ticket ? statusTransitions[ticket.status] : [];
-  const showCustomerActions = role === 'Customer' && ticket?.status === 'Resolved';
+  const showUserActions = role === 'User' && ticket?.status === 'Resolved';
 
   const handleStatusChange = (status: TicketStatus) => {
     if (!ticket) return;
@@ -46,7 +46,7 @@ export default function TicketDetailScreen() {
     const newComment: Comment = {
       id: `cmt-${Math.floor(Math.random() * 9000 + 1000)}`,
       ticketId: ticket.id,
-      authorId: role === 'Customer' ? 'user-1' : role === 'Admin' ? 'user-4' : 'user-2',
+      authorId: role === 'User' ? 'user-1' : 'user-4',
       message: message || 'Update sent to the team.',
       createdAt: new Date().toISOString(),
       attachments: attachmentLabel ? [{ id: `att-${Date.now()}`, fileName: attachmentLabel }] : [],
@@ -91,7 +91,7 @@ export default function TicketDetailScreen() {
             </View>
           </SectionCard>
 
-          {role !== 'Customer' ? (
+          {role !== 'User' ? (
             <SectionCard title="Status controls">
               <View style={styles.chipRow}>
                 {availableStatuses.length === 0 ? (
@@ -112,7 +112,7 @@ export default function TicketDetailScreen() {
             </SectionCard>
           ) : null}
 
-          {showCustomerActions ? (
+          {showUserActions ? (
             <SectionCard title="Resolution">
               <View style={styles.actionRow}>
                 <Pressable
@@ -167,7 +167,7 @@ export default function TicketDetailScreen() {
             />
           </SectionCard>
 
-          <SectionCard title={role === 'Customer' ? 'Add comment' : 'Reply'}>
+          <SectionCard title={role === 'User' ? 'Add comment' : 'Reply'}>
             <TextInput
               value={message}
               onChangeText={setMessage}

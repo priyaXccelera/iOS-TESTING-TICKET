@@ -7,13 +7,13 @@ import { FilterChip } from '../components/FilterChip';
 import { colors } from '../theme/colors';
 import { s } from '../theme/spacing';
 import { users as mockUsers } from '../data/mockData';
-import { User } from '../types';
+import { User, UserRole } from '../types';
 
 export default function UsersScreen() {
   const [items, setItems] = useState<User[]>(mockUsers);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState<'Agent' | 'Admin'>('Agent');
+  const [role, setRole] = useState<UserRole>('User');
 
   const handleCreate = () => {
     if (!name.trim() || !email.trim()) return;
@@ -37,10 +37,10 @@ export default function UsersScreen() {
     <SafeAreaView style={styles.safe}>
       <StatusBar style="dark" />
       <View style={styles.container}>
-        <HeaderBar title="Users" subtitle="Manage agent access" />
+        <HeaderBar title="Users" subtitle="Manage user access" />
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.card}>
-            <Text style={styles.label}>Create agent</Text>
+            <Text style={styles.label}>Create user</Text>
             <TextInput
               value={name}
               onChangeText={setName}
@@ -66,7 +66,7 @@ export default function UsersScreen() {
               style={styles.input}
             />
             <View style={styles.roleRow}>
-              <FilterChip label="Agent" selected={role === 'Agent'} onPress={() => setRole('Agent')} />
+              <FilterChip label="User" selected={role === 'User'} onPress={() => setRole('User')} />
               <FilterChip label="Admin" selected={role === 'Admin'} onPress={() => setRole('Admin')} />
             </View>
             <Pressable

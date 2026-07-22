@@ -21,14 +21,14 @@ export default function MyTicketsScreen() {
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
   const [pageSize, setPageSize] = useState(6);
   const [ticketItems] = useState(tickets);
-  const customerId = 'user-1';
+  const userId = 'user-1';
 
   const categoryMap = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), []);
   const userMap = useMemo(() => new Map(users.map((u) => [u.id, u.name])), []);
 
   const filtered = useMemo(() => {
-    const byCustomer = ticketItems.filter((ticket) => ticket.customerId === customerId);
-    const byStatus = filterStatus === 'All' ? byCustomer : byCustomer.filter((ticket) => ticket.status === filterStatus);
+    const byUser = ticketItems.filter((ticket) => ticket.customerId === userId);
+    const byStatus = filterStatus === 'All' ? byUser : byUser.filter((ticket) => ticket.status === filterStatus);
     const sorted = [...byStatus].sort((a, b) => {
       const aTime = new Date(a.updatedAt).getTime();
       const bTime = new Date(b.updatedAt).getTime();
@@ -45,7 +45,7 @@ export default function MyTicketsScreen() {
           title="My Tickets"
           subtitle="Track your support requests"
           actionLabel="New"
-          onActionPress={() => navigation.navigate('CustomerTabs', { screen: 'CreateTicket' } as never)}
+          onActionPress={() => navigation.navigate('UserTabs', { screen: 'CreateTicket' } as never)}
         />
 
         <View style={styles.filterSection}>
@@ -84,8 +84,8 @@ export default function MyTicketsScreen() {
             <TicketCard
               ticket={item}
               categoryName={categoryMap.get(item.categoryId) || 'General'}
-              assignedLabel={item.assignedAgentId ? userMap.get(item.assignedAgentId) || 'Agent' : 'Unassigned'}
-              onPress={() => navigation.navigate('TicketDetail', { id: item.id, role: 'Customer' })}
+              assignedLabel={item.assignedAgentId ? userMap.get(item.assignedAgentId) || 'Admin' : 'Unassigned'}
+              onPress={() => navigation.navigate('TicketDetail', { id: item.id, role: 'User' })}
             />
           )}
           ItemSeparatorComponent={() => <View style={styles.separator} />}
@@ -98,7 +98,7 @@ export default function MyTicketsScreen() {
           contentContainerStyle={styles.listContent}
         />
 
-        {filtered.length < tickets.filter((ticket) => ticket.customerId === customerId).length ? (
+        {filtered.length < tickets.filter((ticket) => ticket.customerId === userId).length ? (
           <Pressable
             onPress={() => setPageSize((size) => size + 4)}
             android_ripple={{ color: 'rgba(0,0,0,0.08)' }}

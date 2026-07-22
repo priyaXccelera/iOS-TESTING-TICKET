@@ -9,9 +9,9 @@ npm install && npx expo start
 ## Screens
 | Screen | File | Description |
 |--------|------|-------------|
-| Login | src/screens/LoginScreen.tsx | Email/password login with role selection routing into Customer/Agent/Admin flows. |
+| Login | src/screens/LoginScreen.tsx | Email/password login with role selection routing into User/Admin flows. |
 | Signup | src/screens/SignupScreen.tsx | Account creation form that returns to login. |
-| My Tickets | src/screens/MyTicketsScreen.tsx | Customer ticket list with status filtering, sorting, and pagination. |
+| My Tickets | src/screens/MyTicketsScreen.tsx | User ticket list with status filtering, sorting, and pagination. |
 | Create Ticket | src/screens/CreateTicketScreen.tsx | Ticket submission form with category/priority selection and recent ticket preview. |
 | Queue | src/screens/QueueScreen.tsx | Agent/Admin ticket queue with status/priority/category filters and assign-to-self actions. |
 | Ticket Detail | src/screens/TicketDetailScreen.tsx | Ticket overview, comments, attachments, status controls, and reply form. |
@@ -21,8 +21,7 @@ npm install && npx expo start
 | Not Found | src/screens/NotFoundScreen.tsx | Fallback screen for invalid routes. |
 
 ## Navigation map
-- Login -> CustomerTabs (Sign In as Customer)
-- Login -> AgentQueue (Sign In as Agent)
+- Login -> UserTabs (Sign In as User)
 - Login -> AdminTabs (Sign In as Admin)
 - Login -> Signup (tap Create an account)
 - Signup -> Login (Create Account / Back to sign in)

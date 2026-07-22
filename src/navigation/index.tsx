@@ -18,7 +18,7 @@ import { colors } from '../theme/colors';
 import { s } from '../theme/spacing';
 import { UserRole } from '../types';
 
-export type CustomerTabParamList = {
+export type UserTabParamList = {
   MyTickets: undefined;
   CreateTicket: undefined;
 };
@@ -33,20 +33,19 @@ export type AdminTabParamList = {
 export type RootStackParamList = {
   Login: undefined;
   Signup: undefined;
-  CustomerTabs: NavigatorScreenParams<CustomerTabParamList> | undefined;
-  AgentQueue: { role: UserRole } | undefined;
+  UserTabs: NavigatorScreenParams<UserTabParamList> | undefined;
   AdminTabs: NavigatorScreenParams<AdminTabParamList> | undefined;
   TicketDetail: { id: string; role: UserRole };
   NotFound: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
-const CustomerTabs = createBottomTabNavigator<CustomerTabParamList>();
+const UserTabs = createBottomTabNavigator<UserTabParamList>();
 const AdminTabs = createBottomTabNavigator<AdminTabParamList>();
 
-function CustomerTabNavigator() {
+function UserTabNavigator() {
   return (
-    <CustomerTabs.Navigator
+    <UserTabs.Navigator
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
@@ -67,7 +66,7 @@ function CustomerTabNavigator() {
         },
       }}
     >
-      <CustomerTabs.Screen
+      <UserTabs.Screen
         name="MyTickets"
         component={MyTicketsScreen}
         options={{
@@ -75,7 +74,7 @@ function CustomerTabNavigator() {
           tabBarIcon: ({ color, size }) => <Ionicons name="list" size={size} color={color} />,
         }}
       />
-      <CustomerTabs.Screen
+      <UserTabs.Screen
         name="CreateTicket"
         component={CreateTicketScreen}
         options={{
@@ -83,7 +82,7 @@ function CustomerTabNavigator() {
           tabBarIcon: ({ color, size }) => <Ionicons name="add-circle" size={size} color={color} />,
         }}
       />
-    </CustomerTabs.Navigator>
+    </UserTabs.Navigator>
   );
 }
 
@@ -166,13 +165,7 @@ export function RootNavigator() {
     >
       <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
       <Stack.Screen name="Signup" component={SignupScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="CustomerTabs" component={CustomerTabNavigator} options={{ headerShown: false }} />
-      <Stack.Screen
-        name="AgentQueue"
-        component={QueueScreen}
-        initialParams={{ role: 'Agent' }}
-        options={{ title: 'Queue' }}
-      />
+      <Stack.Screen name="UserTabs" component={UserTabNavigator} options={{ headerShown: false }} />
       <Stack.Screen name="AdminTabs" component={AdminTabNavigator} options={{ headerShown: false }} />
       <Stack.Screen name="TicketDetail" component={TicketDetailScreen} options={{ title: 'Ticket Detail' }} />
       <Stack.Screen name="NotFound" component={NotFoundScreen} options={{ title: 'Not Found' }} />
