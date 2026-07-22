@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "iosXFrontend",
+    "slug": "iosxfrontend",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.generated.iosxfrontend"
+    },
+    "android": {
+      "package": "com.generated.iosxfrontend",
+      "softwareKeyboardLayoutMode": "pan"
+    }
+  }
+}
